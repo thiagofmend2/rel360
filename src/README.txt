@@ -1,0 +1,1 @@
+Substitua App.jsx e adicione TicketsPage.jsx, ticketsData.js e tickets-page.css na pasta src do Rel360. A página Chamados fica abaixo de Base de ativos.
