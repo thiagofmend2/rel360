@@ -10,5 +10,7 @@ export const logbookData=[
 {date:'2026-10-09',month:10,incident:'Instabilidade no campus digital',institutions:['PUCSP Digital'],description:'Alunos apresentaram dificuldade para acessar o campus digital.'},
 {date:'2026-10-13',month:10,incident:'BOT aberto no feriado',institutions:['PUCSP Digital'],description:'O BOT não foi fechado em 12/10, ocasionando contatos de alunos no feriado e espera até o próximo dia útil para atendimento.'},
 {date:'2026-10-13',month:10,incident:'BOT aberto no feriado',institutions:['PUCRS Online'],description:'O BOT não foi fechado em 12/10, ocasionando contatos de alunos no feriado e espera até o próximo dia útil para atendimento.'},
-{date:'2026-10-13',month:10,incident:'BOT aberto no feriado',institutions:['FIA Online'],description:'O BOT não foi fechado em 12/10, ocasionando contatos de alunos no feriado e espera até o próximo dia útil para atendimento.'}
+{date:'2026-10-13',month:10,incident:'BOT aberto no feriado',institutions:['FIA Online'],description:'O BOT não foi fechado em 12/10, ocasionando contatos de alunos no feriado e espera até o próximo dia útil para atendimento.'},
+{date:'2026-10-14',month:10,incident:'Transferência',institutions:['FSL Digital'],description:'Falha no sistema da Twilio, que não realizou corretamente uma transferência do dia anterior, fazendo com que a conversa aguardasse até o dia seguinte para atendimento.'},
+{date:'2026-10-16',month:10,incident:'Transferência',institutions:['FSL Digital'],description:'Falha no sistema da Twilio, que não realizou corretamente uma transferência do dia anterior, fazendo com que a conversa aguardasse até o dia seguinte para atendimento.'}
 ];
