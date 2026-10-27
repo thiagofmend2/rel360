@@ -1,4 +1,11 @@
 export const bulletinsData=[
+ {id:'pucrs-2026-09',ie:'PUCRS Online',month:9,year:2026,period:'Setembro/2026',file:'/boletins/2026/setembro/boletim-pucrs-online-setembro-2026.pdf'},
+ {id:'pucsp-2026-09',ie:'PUC-SP Digital',month:9,year:2026,period:'Setembro/2026',file:'/boletins/2026/setembro/boletim-puc-sp-digital-setembro-2026.pdf'},
+ {id:'faap-2026-09',ie:'FAAP Online',month:9,year:2026,period:'Setembro/2026',file:'/boletins/2026/setembro/boletim-faap-online-setembro-2026.pdf'},
+ {id:'fsl-2026-09',ie:'FSL Digital',month:9,year:2026,period:'Setembro/2026',file:'/boletins/2026/setembro/boletim-fsl-digital-setembro-2026.pdf'},
+ {id:'fia-2026-09',ie:'FIA Online',month:9,year:2026,period:'Setembro/2026',file:'/boletins/2026/setembro/boletim-fia-online-setembro-2026.pdf'},
+ {id:'impacta-2026-09',ie:'Impacta Digital',month:9,year:2026,period:'Setembro/2026',file:'/boletins/2026/setembro/boletim-impacta-digital-setembro-2026.pdf'},
+ {id:'unesc-2026-09',ie:'UNESC Digital',month:9,year:2026,period:'Setembro/2026',file:'/boletins/2026/setembro/boletim-unesc-digital-setembro-2026.pdf'},
  {id:'pucrs-2026-08',ie:'PUCRS Online',month:8,year:2026,period:'Agosto/2026',file:'/boletins/2026/agosto/boletim-pucrs-online-agosto-2026.pdf'},
  {id:'pucsp-2026-08',ie:'PUC-SP Digital',month:8,year:2026,period:'Agosto/2026',file:'/boletins/2026/agosto/boletim-puc-sp-digital-agosto-2026.pdf'},
  {id:'faap-2026-08',ie:'FAAP Online',month:8,year:2026,period:'Agosto/2026',file:'/boletins/2026/agosto/boletim-faap-online-agosto-2026.pdf'},
