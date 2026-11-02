@@ -16,20 +16,19 @@ export default function SpecialChannelsReasonsPage(){
  const months=useMemo(()=>[...new Set([...specialReasonsData,...specialOriginsData].map(x=>x.month))].sort((a,b)=>a-b),[]);
  const ies=useMemo(()=>[...new Set([...specialReasonsData,...specialOriginsData].map(x=>x.ie))].sort(),[]);
  const[selectedMonths,setSelectedMonths]=useState([]),[selectedIes,setSelectedIes]=useState([]);
- const reasonRows=useMemo(()=>specialReasonsData.filter(x=>(!selectedMonths.length||selectedMonths.includes(x.month))&&(!selectedIes.length||selectedIes.includes(x.ie))),[selectedMonths,selectedIes]);
- const originRows=useMemo(()=>specialOriginsData.filter(x=>(!selectedMonths.length||selectedMonths.includes(x.month))&&(!selectedIes.length||selectedIes.includes(x.ie))),[selectedMonths,selectedIes]);
+ const reasonRows=useMemo(()=>specialReasonsData.filter(x=>(!selectedMonths.length||selectedMonths.map(Number).includes(Number(x.month)))&&(!selectedIes.length||selectedIes.includes(x.ie))),[selectedMonths,selectedIes]);
+ const originRows=useMemo(()=>specialOriginsData.filter(x=>(!selectedMonths.length||selectedMonths.map(Number).includes(Number(x.month)))&&(!selectedIes.length||selectedIes.includes(x.ie))),[selectedMonths,selectedIes]);
  const reasons=useMemo(()=>aggregate(reasonRows.map(x=>({...x,reason:cleanReason(x.reason)})),'reason'),[reasonRows]);
  const origins=useMemo(()=>aggregate(originRows.map(x=>({...x,origin:x.origin==='(Nenhum valor)'?'Não classificado':x.origin})),'origin'),[originRows]);
  const totalReasons=reasonRows.reduce((s,x)=>s+x.volume,0),totalOrigins=originRows.reduce((s,x)=>s+x.volume,0);
- const noClass=reasonRows.filter(x=>x.reason==='(Nenhum valor)').reduce((s,x)=>s+x.volume,0);
  const byIe=aggregate(reasonRows,'ie');
  const singleIe=selectedIes.length===1,showOrigins=selectedIes.length>0||selectedMonths.length>0;
  const period=!selectedMonths.length?'Todos os meses':selectedMonths.length===1?monthNames[selectedMonths[0]]:`${selectedMonths.length} meses`;
  const ieLabel=!selectedIes.length?'Todas as IEs':selectedIes.length===1?selectedIes[0]:`${selectedIes.length} IEs`;
  return <div className="specialReasonsPage">
-  <div className="scrHero"><div><span>CANAIS ESPECIAIS</span><h2>Motivos e origem das reclamações</h2><p>Visão consolidada dos motivos registrados e das áreas de origem, com detalhamento por mês e instituição.</p></div><div className="scrFilters"><Selection label="Mês" options={months.map(m=>({value:m,label:monthNames[m]}))} value={selectedMonths} onChange={setSelectedMonths} allLabel="Todos"/><Selection label="IE" options={ies} value={selectedIes} onChange={setSelectedIes} allLabel="Todas"/></div></div>
+  <div className="scrHero"><div><span>CANAIS ESPECIAIS</span><h2>Motivos e origem das reclamações</h2><p>Visão consolidada dos motivos registrados e das áreas de origem, com detalhamento por mês e instituição.</p></div><div className="scrFilters"><Selection label="Mês" options={months.map(m=>({value:m,label:monthNames[m]}))} value={selectedMonths} onChange={v=>setSelectedMonths(v.map(Number))} allLabel="Todos"/><Selection label="IE" options={ies} value={selectedIes} onChange={setSelectedIes} allLabel="Todas"/></div></div>
   <div className="scrScope">Exibindo <b>{period}</b> · <b>{ieLabel}</b></div>
-  <div className="scrCards"><Card label="Reclamações registradas" value={F(totalReasons)} detail="Volume da aba Canais"/><Card label="Origens mapeadas" value={F(totalOrigins)} detail={`${origins.length} áreas distintas`}/>{singleIe&&<><Card label="Motivos identificados" value={F(reasons.length)} detail="Categorias distintas"/><Card label="Registros sem classificação" value={F(noClass)} detail={totalReasons?`${(noClass/totalReasons*100).toFixed(1)}% do volume`:'0,0% do volume'}/></>}</div>
+  <div className="scrCards"><Card label="Reclamações registradas" value={F(totalReasons)} detail="Volume da aba Canais"/><Card label="Origens mapeadas" value={F(totalOrigins)} detail={`${origins.length} áreas distintas`}/></div>
   {!reasonRows.length&&!originRows.length?<div className="scrEmpty">Não há dados para os filtros selecionados.</div>:<>
    {!singleIe&&<div className="scrIeNotice"><b>Selecione uma única IE para visualizar os motivos de contato.</b><span>Com todas ou várias IEs selecionadas, a página apresenta somente a visão consolidada de volumes e origens.</span></div>}
    {singleIe&&<Panel title={`Principais motivos · ${selectedIes[0]}`} sub="Ranking em ordem decrescente de volume."><div className="scrChart tall"><ResponsiveContainer><BarChart layout="vertical" data={reasons.slice(0,12)} margin={{left:25,right:45}}><CartesianGrid strokeDasharray="3 3" horizontal={false}/><XAxis type="number"/><YAxis type="category" dataKey="name" width={155} tick={{fontSize:11}}/><Tooltip formatter={F}/><Bar dataKey="volume" name="Volume" fill="#f97316" radius={[0,7,7,0]} label={{position:'right',formatter:F}}/></BarChart></ResponsiveContainer></div></Panel>}
