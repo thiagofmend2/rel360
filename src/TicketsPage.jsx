@@ -9,13 +9,13 @@ const COLORS = ["#f97316", "#7c3aed", "#2563eb", "#16a34a", "#db2777", "#0891b2"
 const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const monthName = (key) => MONTHS[Math.max(0, Number(String(key).slice(0, 2)) - 1)] || key;
 
-function Multi({ label, options, value, setValue, formatOption = (v) => v }) {
-  const [open, setOpen] = useState(false);
+function Multi({ id, label, options, value, setValue, formatOption = (v) => v, openId, setOpenId }) {
+  const open = openId === id;
   const toggle = (item) => setValue(value.includes(item) ? value.filter((v) => v !== item) : [...value, item]);
   const summary = !value.length ? "Todos" : value.length === 1 ? formatOption(value[0]) : `${value.length} selecionados`;
   return <div className="tkMulti">
     <label>{label}</label>
-    <button type="button" className="tkMultiButton" onClick={() => setOpen(!open)}>{summary}<span>⌄</span></button>
+    <button type="button" className="tkMultiButton" onClick={() => setOpenId(open ? null : id)}>{summary}<span>⌄</span></button>
     {open && <div className="tkDrop">
       <button type="button" className="tkAll" onClick={() => setValue([])}>Todos</button>
       {options.map((item) => <label key={item}><input type="checkbox" checked={value.includes(item)} onChange={() => toggle(item)} />{formatOption(item)}</label>)}
@@ -48,8 +48,35 @@ export default function TicketsPage() {
   const [ies, setIes] = useState([]);
   const [agents, setAgents] = useState([]);
   const [statuses, setStatuses] = useState([]);
+  const [openFilter, setOpenFilter] = useState(null);
 
-  const data = useMemo(() => ticketsData.map((x) => ({ ...x, ano: String(x.ano), mes: String(x.mes), colaborador: String(x.colaborador || "Não informado").trim() })), []);
+  const normalizeIe = (value) => {
+    const raw = String(value || "").trim();
+    const key = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const map = {
+      "faap online": "FAAP Online",
+      "fia online": "FIA Online",
+      "fsl digital": "FSL Digital",
+      "impacta digital": "Impacta Digital",
+      "puc-sp digital": "PUC-SP Digital",
+      "pucsp digital": "PUC-SP Digital",
+      "pucrs online": "PUCRS Online",
+      "santa casa": "Santa Casa",
+      "sirio": "FSL Digital",
+      "unesc digital": "UNESC Digital",
+      "uninassau": "UNINASSAU Digital",
+      "uninassau digital": "UNINASSAU Digital"
+    };
+    return map[key] || null;
+  };
+
+  const data = useMemo(() => ticketsData.map((x) => ({
+    ...x,
+    ano: String(x.ano),
+    mes: String(x.mes),
+    ies: normalizeIe(x.ies),
+    colaborador: String(x.colaborador || "Não informado").trim()
+  })).filter((x) => x.ies), []);
   const options = (key) => [...new Set(data.map((x) => x[key]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "pt-BR", { numeric: true }));
   const yearOptions = options("ano");
   const monthOptions = options("mes").sort((a, b) => Number(a.slice(0, 2)) - Number(b.slice(0, 2)));
@@ -79,11 +106,11 @@ export default function TicketsPage() {
 
   return <div className="ticketsPage">
     <div className="ticketsFilters compact">
-      <Multi label="Ano" options={yearOptions} value={years} setValue={setYears} />
-      <Multi label="Mês" options={monthOptions} value={months} setValue={setMonths} formatOption={monthName} />
-      <Multi label="IE" options={options("ies")} value={ies} setValue={setIes} />
-      <Multi label="Colaborador" options={options("colaborador")} value={agents} setValue={setAgents} />
-      <Multi label="Status" options={options("status")} value={statuses} setValue={setStatuses} />
+      <Multi id="ano" label="Ano" options={yearOptions} value={years} setValue={setYears} openId={openFilter} setOpenId={setOpenFilter} />
+      <Multi id="mes" label="Mês" options={monthOptions} value={months} setValue={setMonths} formatOption={monthName} openId={openFilter} setOpenId={setOpenFilter} />
+      <Multi id="ie" label="IE" options={options("ies")} value={ies} setValue={setIes} openId={openFilter} setOpenId={setOpenFilter} />
+      <Multi id="colaborador" label="Colaborador" options={options("colaborador")} value={agents} setValue={setAgents} openId={openFilter} setOpenId={setOpenFilter} />
+      <Multi id="status" label="Status" options={options("status")} value={statuses} setValue={setStatuses} openId={openFilter} setOpenId={setOpenFilter} />
     </div>
 
     <div className="tkCards">
