@@ -1,4 +1,4 @@
-// BUILD: MESES_UNICOS_POR_ANO_2026_V2
+// BUILD: MESES_UNICOS_E_IES_FORMATADAS_V3
 import React, { useEffect, useMemo, useState } from "react";
 import "./tickets-page.css";
 import { ticketsData } from "./ticketsData";
@@ -51,13 +51,44 @@ export default function TicketsPage() {
   const [statuses, setStatuses] = useState([]);
   const [openFilter, setOpenFilter] = useState(null);
 
+  const normalizeIe = (value) => {
+    const raw = String(value || "").trim();
+    if (!raw || /^\d+$/.test(raw)) return null;
+    const key = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const map = {
+      "faap": "FAAP Online",
+      "faap online": "FAAP Online",
+      "fia": "FIA Online",
+      "fia online": "FIA Online",
+      "fsl": "FSL Digital",
+      "fsl digital": "FSL Digital",
+      "impacta": "Impacta Digital",
+      "impacta digital": "Impacta Digital",
+      "puc-sp": "PUC-SP Digital",
+      "puc-sp digital": "PUC-SP Digital",
+      "pucsp": "PUC-SP Digital",
+      "pucsp digital": "PUC-SP Digital",
+      "pucrs": "PUCRS Online",
+      "pucrs online": "PUCRS Online",
+      "santa casa": "Santa Casa",
+      "sirio": "FSL Digital",
+      "sirio-libanes": "FSL Digital",
+      "unesc": "UNESC Digital",
+      "unesc digital": "UNESC Digital",
+      "uninassau": "UNINASSAU Digital",
+      "uninassau digital": "UNINASSAU Digital"
+    };
+    return map[key] || null;
+  };
+
   const data = useMemo(() => ticketsData.map((x) => ({
     ...x,
     ano: String(x.ano),
     mes: String(x.mes),
     mesNumero: monthNumber(x.mes),
+    ies: normalizeIe(x.ies),
     colaborador: String(x.colaborador || "Não informado").trim()
-  })), []);
+  })).filter((x) => x.ies), []);
 
   const options = (key) => [...new Set(data.map((x) => x[key]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "pt-BR", { numeric: true }));
   const yearOptions = options("ano");
