@@ -1,0 +1,18 @@
+// Data da última atualização de cada página do Rel360.
+// Formato: 'AAAA-MM-DD'. Ao atualizar os dados de uma página, troque só a data dela aqui.
+// Página sem data ('') não mostra o aviso.
+export const updates = {
+  geral_rel: '',        // Visão Geral – Relacionamento
+  geral_can: '',        // Visão Geral – Canais Especiais
+  reasons: '',          // Motivos de contato – Relacionamento
+  specialReasons: '',   // Motivos de contato – Canais Especiais
+  reputation: '',       // Evolução Reputacional
+  perf: '2026-11-26',   // Performance Geral
+  agentIndicators: '',  // Indicadores por agente
+  bulletins: '',        // Boletins Informativos
+  logbook: '',          // Diário de Bordo
+  monitoring: '',       // Monitorias
+  ies: '',              // Instituições
+  base: '',             // Base de ativos
+  tickets: '',          // Chamados
+};
