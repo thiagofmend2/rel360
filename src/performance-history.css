@@ -15,3 +15,16 @@
 .heatTable td.zero{background:#f8fafc;color:#94a3b8}.heatTable td.red{background:#fecaca;color:#b91c1c}.heatTable td.yellow{background:#fde68a;color:#92400e}.heatTable td.green{background:#bbf7d0;color:#166534}
 .heatEmpty{padding:30px;color:#64748b;text-align:center}
 @media(max-width:700px){.historyIntro,.heatTitle{align-items:flex-start;flex-direction:column}.heatTable th:first-child{width:140px;min-width:140px;max-width:140px}.heatTable th,.heatTable td{min-width:48px}}
+/* status (folga, férias, ausência) */
+.heatLegend .off,.heatTable td.off{background:repeating-linear-gradient(135deg,#e2e8f0 0 4px,#f1f5f9 4px 8px)}
+.heatTable td.off{color:#64748b;font-size:10px;font-weight:600}
+/* alternância Meta / Volume */
+.heatTitleRight{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:flex-end}
+.heatToggle{display:inline-flex;align-items:center;gap:4px;padding:3px;border:1px solid #e2e8f0;border-radius:99px;background:#f8fafc}
+.heatToggle small{padding:0 6px 0 8px;color:#64748b;font-size:11px}
+.heatToggle button{border:0;background:transparent;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;color:#475569;cursor:pointer}
+.heatToggle button.on{background:#07142f;color:#fff}
+/* % da meta no total */
+.heatRowTotal small{display:block;font-size:10px;font-weight:800;margin-top:1px}
+.heatRowTotal small.ok{color:#15803d}.heatRowTotal small.mid{color:#b45309}.heatRowTotal small.low{color:#b91c1c}
+.heatTable td.none{background:#fff;color:#cbd5e1}
