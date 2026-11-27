@@ -2,3 +2,6 @@
 .card .delta{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#f1f5f9;color:#475569;width:max-content}
 .card .delta.up{background:#eff6ff;color:#1d4ed8}
 .card .delta.down{background:#fff7ed;color:#c2410c}
+/* tempos (TPR/TMC): cair é bom */
+.card .delta.good{background:#f0fdf4;color:#15803d}
+.card .delta.bad{background:#fef2f2;color:#b91c1c}

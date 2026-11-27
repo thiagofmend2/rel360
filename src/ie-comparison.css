@@ -1,0 +1,22 @@
+.ieTablePanel{padding:0!important;overflow:hidden}
+.ieTableHead,.ieChartHead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.ieTableHead{padding:18px 20px 12px}
+.ieTableHead h3,.ieChartHead h3{margin:0}.ieTableHead p,.ieChartHead p{margin:6px 0 0;color:#64748b;font-size:13px;max-width:760px}
+.ieTableScroll{overflow-x:auto}
+.ieTable{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+.ieTable th{background:#07142f;color:#fff;font-weight:700;padding:10px 12px;text-align:right;white-space:nowrap;cursor:pointer;user-select:none}
+.ieTable th:first-child,.ieTable td.ieName{text-align:left}
+.ieTable th.sorted{background:#1e293b}
+.ieTable td{padding:10px 12px;text-align:right;border-bottom:1px solid #e2e8f0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ieTable td.ieName{font-weight:700;color:#0f172a}
+.ieTable tbody tr:hover td{background:#f8fafc}
+.ieTable td.up{color:#1d4ed8;font-weight:700}.ieTable td.down{color:#c2410c;font-weight:700}
+.ieTable tfoot td{background:#f1f5f9;font-weight:800;border-bottom:0}
+.shareCell{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.shareCell i{display:block;height:8px;border-radius:99px;background:#f97316;max-width:90px}
+.shareCell span{min-width:46px}
+.ieMetricTabs{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid #e2e8f0;border-radius:99px;background:#f8fafc}
+.ieMetricTabs button{border:0;background:transparent;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;color:#475569;cursor:pointer}
+.ieMetricTabs button.on{background:#07142f;color:#fff}
+.ieMetricPrint{margin-top:8px;font-size:12px;font-weight:700;color:#475569}
+.ieChartHead{margin-bottom:12px}
