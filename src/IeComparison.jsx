@@ -51,7 +51,6 @@ export default function IeComparison({ ies, names, ieList, periodMonths, chartMo
   const sorted = [...rows].sort((a, b) => { const x = a[sort.key], y = b[sort.key]; if (x == null) return 1; if (y == null) return -1; return typeof x === 'string' ? x.localeCompare(y, 'pt-BR') * sort.dir : (x - y) * sort.dir; });
   const tot = rows.reduce((a, b) => ({ total: a.total + b.total, whatsapp: a.whatsapp + b.whatsapp, email: a.email + b.email }), { total: 0, whatsapp: 0, email: 0 });
   const allRows = ies.filter(x => periodMonths.includes(x.month) && ieList.includes(x.institution));
-  const allAct = allRows.filter(x => x.active);
   const col = (key, label, title) => <th onClick={() => setSort(s => ({ key, dir: s.key === key ? -s.dir : (key === 'ie' ? 1 : -1) }))} className={sort.key === key ? 'sorted' : ''} title={title}>{label}{sort.key === key ? (sort.dir < 0 ? ' ▼' : ' ▲') : ''}</th>;
 
   const m = METRICS.find(x => x.id === metric);
@@ -62,13 +61,13 @@ export default function IeComparison({ ies, names, ieList, periodMonths, chartMo
   return <>
     <section className="ieTablePanel">
       <div className="ieTableHead">
-        <div><h3>Comparativo por IE</h3><p>Clique no título de uma coluna para ordenar. TPR e TMC são do WhatsApp, ponderados pelo volume. "Por mil ativos" mostra quantos atendimentos a IE gera, por mês, para cada mil alunos ativos.</p></div>
+        <div><h3>Comparativo por IE</h3><p>Clique no título de uma coluna para ordenar. TPR e TMC são do WhatsApp, ponderados pelo volume.</p></div>
       </div>
       <div className="ieTableScroll"><table className="ieTable">
         <thead><tr>
           {col('ie', 'IE')}{col('total', 'Atendimentos')}{col('share', '% do total')}{col('whatsapp', 'WhatsApp')}{col('email', 'E-mail')}
           {prevMonth && col('delta', `vs ${names[prevMonth].slice(0, 3)}`, `Variação de atendimentos em relação a ${names[prevMonth]}`)}
-          {col('tpr', 'TPR')}{col('tmc', 'TMC')}{col('active', 'Base ativa')}{col('rate', 'Por mil ativos', 'Atendimentos por mês para cada mil alunos ativos')}
+          {col('tpr', 'TPR')}{col('tmc', 'TMC')}{col('active', 'Base ativa')}
         </tr></thead>
         <tbody>{sorted.map(r => <tr key={r.ie}>
           <td className="ieName">{r.ie}</td>
@@ -77,14 +76,13 @@ export default function IeComparison({ ies, names, ieList, periodMonths, chartMo
           <td>{F(r.whatsapp)}</td><td>{F(r.email)}</td>
           {prevMonth && <td className={r.delta == null ? '' : r.delta >= 0 ? 'up' : 'down'}>{r.delta == null ? '—' : `${r.delta >= 0 ? '▲' : '▼'} ${F1(Math.abs(r.delta * 100))}%`}</td>}
           <td>{r.tpr == null ? '—' : T(r.tpr)}</td><td>{r.tmc == null ? '—' : T(r.tmc)}</td>
-          <td>{r.active == null ? '—' : F(r.active)}</td><td>{r.rate == null ? '—' : F1(r.rate)}</td>
+          <td>{r.active == null ? '—' : F(r.active)}</td>
         </tr>)}</tbody>
         <tfoot><tr>
           <td className="ieName">Total</td><td>{F(tot.total)}</td><td>100%</td><td>{F(tot.whatsapp)}</td><td>{F(tot.email)}</td>
           {prevMonth && <td />}
           <td>{wAvg(allRows, 'tpr') == null ? '—' : T(wAvg(allRows, 'tpr'))}</td><td>{wAvg(allRows, 'tmc') == null ? '—' : T(wAvg(allRows, 'tmc'))}</td>
           <td>{F(rows.reduce((a, b) => a + (b.active || 0), 0))}</td>
-          <td>{allAct.length ? F1(allAct.reduce((a, b) => a + b.total, 0) / allAct.reduce((a, b) => a + b.active, 0) * 1000) : '—'}</td>
         </tr></tfoot>
       </table></div>
     </section>
