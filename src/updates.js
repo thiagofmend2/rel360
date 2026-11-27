@@ -14,5 +14,5 @@ export const updates = {
   monitoring: '',       // Monitorias
   ies: '',              // Instituições
   base: '',             // Base de ativos
-  tickets: '',          // Chamados
+  tickets: '2026-11-27',        // Chamados
 };
