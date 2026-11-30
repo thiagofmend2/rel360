@@ -10,7 +10,7 @@ export const updates = {
   perf: '2026-11-26',   // Performance Geral
   agentIndicators: '',  // Indicadores por agente
   bulletins: '',        // Boletins Informativos
-  logbook: '',          // Diário de Bordo
+  logbook: '2026-11-30',    // Diário de Bordo
   monitoring: '2026-11-30',    // Monitorias
   ies: '',              // Instituições
   base: '',             // Base de ativos
