@@ -40,9 +40,7 @@ export default function BaseActivePage() {
 
   const growthBars = [...table].filter(t => t.growth != null && !t.isNew).sort((a, b) => b.growth - a.growth);
   const adds = rows.slice(1).map((r, i) => { const o = { p: r.period, total: 0, pad: 1e-3 }; series.forEach(s => { const a = r[s.key], b = rows[i][s.key]; const v = a == null || b == null ? 0 : a - b;   /* mês de entrada de uma IE nova não conta como novos alunos */ o[s.label] = v; o.total += v; }); return o; });
-  const share = rows.map(r => { const t = sum(r); const o = { p: r.period }; series.forEach(s => { o[s.label] = t ? +((r[s.key] || 0) / t * 100).toFixed(1) : 0; }); return o; });
   const lines = rows.map(r => { const o = { p: r.period }; series.forEach(s => { const v = r[s.key], st = rows[firstIdx(s)]?.[s.key]; o[s.label] = v == null ? null : mode === 'volume' ? v : +((v / st - 1) * 100).toFixed(1); }); return o; });
-  const pucrs = table.find(t => t.label === 'PUCRS'), pFirst = first['PUCRS Online'] / sum(first) * 100;
 
   return <div className="baPage">
     <div className="baNote">Observação: a base de ativos de Graduação e a base GPO não estão incluídas nos dados apresentados. Série disponível de {rowsAll[0].period} a {rowsAll[rowsAll.length - 1].period}.</div>
@@ -104,13 +102,5 @@ export default function BaseActivePage() {
       </LineChart></ResponsiveContainer></div>
     </section>
 
-    {series.length > 1 && <section className="baPanel">
-      <h3>Composição da base</h3><p>Participação de cada IE no total de alunos ativos, mês a mês.{pucrs && series.some(s => s.label === 'PUCRS') ? ` A PUCRS passou de ${pFirst.toFixed(0)}% para ${pucrs.share.toFixed(0)}% da base.` : ''}</p>
-      <div style={{ height: 320 }}><ResponsiveContainer><BarChart data={share} margin={{ top: 10, right: 10, left: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="p" /><YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} allowDataOverflow tickFormatter={v => `${v}%`} />
-        <Tooltip formatter={(v, n) => [`${String(v).replace('.', ',')}%`, n]} itemSorter={x => -(x.value || 0)} /><Legend />
-        {series.map(s => <Bar key={s.key} dataKey={s.label} stackId="c" fill={s.color} isAnimationActive={false} />)}
-      </BarChart></ResponsiveContainer></div>
-    </section>}
   </div>;
 }
