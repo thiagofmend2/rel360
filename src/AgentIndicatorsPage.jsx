@@ -106,23 +106,23 @@ export default function AgentIndicatorsPage() {
     </div>
 
     <section className="aiPanel">
-      <div className="aiPanelHead"><div><h3>Ranking de agentes</h3><p>Clique no título da coluna para ordenar e no nome para ver o detalhe por IE. "vs IE" compara o TPR e o TMC do agente com a média das IEs que ele atende: <b className="good">verde</b> = mais rápido que a fila, <b className="bad">vermelho</b> = mais lento.</p></div></div>
+      <div className="aiPanelHead"><div><h3>Ranking de agentes</h3><p>Clique no título da coluna para ordenar e no nome para ver o detalhe por IE.</p></div></div>
       <div className="aiScroll"><table className="aiTable">
-        <thead><tr>{th('agent', 'Agente')}{th('team', 'Equipe')}{th('total', 'Atendimentos')}{th('wa', 'WhatsApp')}{th('em', 'E-mail')}{th('days', 'Dias', 'Dias com atendimento')}{th('perDay', 'Média/dia')}{prevMonth && th('delta', `vs ${prevMonth.slice(0, 3)}`)}{th('tpr', 'TPR')}{th('dTpr', 'TPR vs IE', 'Diferença para a média das IEs que o agente atende')}{th('tmc', 'TMC')}{th('dTmc', 'TMC vs IE', 'Diferença para a média das IEs que o agente atende')}<th>IEs</th></tr></thead>
+        <thead><tr>{th('agent', 'Agente')}{th('team', 'Equipe')}{th('total', 'Atendimentos')}{th('wa', 'WhatsApp')}{th('em', 'E-mail')}{th('days', 'Dias', 'Dias com atendimento')}{th('perDay', 'Média/dia')}{prevMonth && th('delta', `vs ${prevMonth.slice(0, 3)}`)}{th('tpr', 'TPR')}{th('tmc', 'TMC')}</tr></thead>
         <tbody>{sorted.map(r => <React.Fragment key={r.agent}>
           <tr className={open === r.agent ? 'opened' : ''}>
             <td className="name"><button onClick={() => { setOpen(open === r.agent ? null : r.agent); setFocus(r.agent); }}>{open === r.agent ? '▾' : '▸'} {r.agent}</button></td>
             <td className="left"><span className={`teamTag ${r.team === 'Canais Especiais' ? 'can' : r.team === 'Ambas' ? 'both' : 'rel'}`}>{r.team === 'Canais Especiais' ? 'Canais' : r.team === 'Ambas' ? 'Ambas' : 'Relac.'}</span></td>
             <td className="strong">{F(r.total)}</td><td>{F(r.wa)}</td><td>{F(r.em)}</td><td>{r.days}</td><td>{F(r.perDay)}</td>
             {prevMonth && (r.delta == null ? <td>—</td> : <td className={r.delta >= 0 ? 'up' : 'down'}>{r.delta >= 0 ? '▲' : '▼'} {F1(Math.abs(r.delta * 100))}%</td>)}
-            <td>{T(r.tpr)}</td>{dCell(r.dTpr)}<td>{T(r.tmc)}</td>{dCell(r.dTmc)}<td className="left small">{r.ies.length}</td>
+            <td>{T(r.tpr)}</td><td>{T(r.tmc)}</td>
           </tr>
           {open === r.agent && r.byIe.map(b => <tr key={r.agent + b.ie} className="sub">
             <td className="name sub">↳ {b.ie}</td><td /><td>{F(b.total)}</td><td>{F(b.wa)}</td><td>{F(b.em)}</td><td>{b.days}</td><td>{F(b.perDay)}</td>{prevMonth && <td />}
-            <td>{T(b.tpr)}</td><td className="small">média IE {MIN(b.avgTpr)}</td><td>{T(b.tmc)}</td><td className="small">média IE {MIN(b.avgTmc)}</td><td />
+            <td>{T(b.tpr)}</td><td>{T(b.tmc)}</td>
           </tr>)}
         </React.Fragment>)}</tbody>
-        <tfoot><tr><td className="name">Time</td><td /><td>{F(team.total)}</td><td>{F(team.wa)}</td><td>{F(team.em)}</td><td /><td />{prevMonth && <td />}<td>{T(team.tpr)}</td><td /><td>{T(team.tmc)}</td><td /><td /></tr></tfoot>
+        <tfoot><tr><td className="name">Time</td><td /><td>{F(team.total)}</td><td>{F(team.wa)}</td><td>{F(team.em)}</td><td /><td />{prevMonth && <td />}<td>{T(team.tpr)}</td><td>{T(team.tmc)}</td></tr></tfoot>
       </table></div>
     </section>
 
