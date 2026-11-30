@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BarChart, Bar, LineChart, Line, ScatterChart, Scatter, XAxis, YAxis, ZAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, LabelList, ReferenceLine, ReferenceArea, Cell } from 'recharts';
+import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, LabelList, ReferenceLine, Cell } from 'recharts';
 import { whatsappAgentData, emailAgentIeData } from './agentData';
 import { performanceHistory } from './performanceHistory';
 import MultiSelectFilter from './MultiSelectFilter';
@@ -65,10 +65,12 @@ export default function AgentIndicatorsPage() {
   const th = (k, label, title) => <th onClick={() => setSort(s => ({ k, d: s.k === k ? -s.d : (k === 'agent' ? 1 : -1) }))} className={sort.k === k ? 'on' : ''} title={title}>{label}{sort.k === k ? (sort.d < 0 ? ' ▼' : ' ▲') : ''}</th>;
   const dCell = v => v == null ? <td>—</td> : <td className={v <= -0.1 ? 'good' : v >= 0.1 ? 'bad' : ''}>{v > 0 ? '+' : ''}{F1(v * 100)}%</td>;
 
-  // quadrantes: média diária x TMC
-  const scatter = rows.filter(r => r.tmc != null && r.days >= 3 && r.wa >= MINWA).map(r => ({ name: r.agent, x: Math.round(r.perDay), y: r.tmc / 60, team: r.team }));
-  const avgX = team.perDay && rows.length ? rows.reduce((a, r) => a + r.perDay, 0) / rows.length : 0, avgY = team.tmc ? team.tmc / 60 : 0;
-  const maxX = Math.max(10, ...scatter.map(s => s.x)) * 1.08, maxY = Math.max(5, ...scatter.map(s => s.y)) * 1.1;
+  // destaques e produtividade relativa
+  const active = rows.filter(r => r.days >= 3);
+  const avgPerDay = active.length ? active.reduce((a, r) => a + r.perDay, 0) / active.length : 0;
+  const topProd = [...active].sort((a, b) => b.perDay - a.perDay).slice(0, 5);
+  const topFast = rows.filter(r => r.dTpr != null && r.dTpr < 0).sort((a, b) => a.dTpr - b.dTpr).slice(0, 5);
+  const attention = rows.filter(r => (r.dTmc ?? 0) >= .2 || (r.dTpr ?? 0) >= .2).sort((a, b) => Math.max(b.dTmc ?? 0, b.dTpr ?? 0) - Math.max(a.dTmc ?? 0, a.dTpr ?? 0)).slice(0, 5);
 
   // perfil do agente: evolução mensal vs time
   const focusAgent = as.length === 1 ? as[0] : (focus && rows.some(r => r.agent === focus) ? focus : sorted[0]?.agent);
@@ -125,20 +127,15 @@ export default function AgentIndicatorsPage() {
     </section>
 
     <section className="aiPanel">
-      <div className="aiPanelHead"><div><h3>Volume × tempo de conversa</h3><p>Cada ponto é um agente (com pelo menos 3 dias e 30 atendimentos de WhatsApp no período). As linhas tracejadas são as médias do time: à direita, mais atendimentos por dia; embaixo, conversas mais curtas.</p></div></div>
-      <div style={{ height: 440 }}><ResponsiveContainer><ScatterChart margin={{ top: 20, right: 40, bottom: 30, left: 10 }}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <ReferenceArea x1={avgX} x2={maxX} y1={0} y2={avgY} fill="#16a34a" fillOpacity={0.05} />
-        <ReferenceArea x1={0} x2={avgX} y1={avgY} y2={maxY} fill="#dc2626" fillOpacity={0.04} />
-        <XAxis type="number" dataKey="x" name="Média/dia" domain={[0, Math.ceil(maxX)]} label={{ value: 'Atendimentos por dia trabalhado', position: 'bottom', offset: 10, fontSize: 12 }} />
-        <YAxis type="number" dataKey="y" name="TMC" domain={[0, Math.ceil(maxY)]} tickFormatter={v => `${v} min`} label={{ value: 'TMC (min)', angle: -90, position: 'insideLeft', fontSize: 12 }} />
-        <ReferenceLine x={avgX} stroke="#64748b" strokeDasharray="6 4" /><ReferenceLine y={avgY} stroke="#64748b" strokeDasharray="6 4" />
-        <Tooltip cursor={{ strokeDasharray: '3 3' }} content={({ payload }) => payload?.[0] ? <div className="aiTip"><b>{payload[0].payload.name}</b><span>{F(payload[0].payload.x)} atendimentos/dia</span><span>TMC {MIN(payload[0].payload.y * 60)}</span></div> : null} />
-        <Scatter data={scatter.filter(s => s.team !== 'Canais Especiais')} fill="#f97316" name="Relacionamento" shape="circle"><LabelList dataKey="name" position="top" style={{ fontSize: 11, fill: '#334155' }} /></Scatter>
-        <Scatter data={scatter.filter(s => s.team === 'Canais Especiais')} fill="#16a34a" name="Canais Especiais" shape="circle"><LabelList dataKey="name" position="top" style={{ fontSize: 11, fill: '#334155' }} /></Scatter>
-        <Legend verticalAlign="top" />
-      </ScatterChart></ResponsiveContainer></div>
-      <div className="aiQuad"><span className="g">▮ Muito volume e conversa curta</span><span className="r">▮ Pouco volume e conversa longa: vale olhar de perto</span></div>
+      <div className="aiPanelHead"><div><h3>Destaques do período</h3><p>Resumo para leitura rápida. Tempos comparados com a média das IEs que cada agente atende; só entram agentes com pelo menos 30 atendimentos de WhatsApp.</p></div></div>
+      <div className="aiHighlights">
+        <div className="hl prod"><h4>Maior produtividade</h4><small>atendimentos por dia trabalhado</small>
+          {topProd.map((r, i) => <div key={r.agent} className="hlRow"><span className="pos">{i + 1}</span><b>{r.agent}</b><em>{F(r.perDay)}/dia</em></div>)}</div>
+        <div className="hl fast"><h4>Respostas mais rápidas</h4><small>TPR abaixo da média da fila</small>
+          {topFast.length ? topFast.map((r, i) => <div key={r.agent} className="hlRow"><span className="pos">{i + 1}</span><b>{r.agent}</b><em>{T(r.tpr)} · {F1(r.dTpr * 100)}%</em></div>) : <p className="none">Ninguém abaixo da média no período.</p>}</div>
+        <div className="hl warn"><h4>Pontos de atenção</h4><small>TPR ou TMC 20% acima da média da fila</small>
+          {attention.length ? attention.map(r => <div key={r.agent} className="hlRow"><span className="pos">!</span><b>{r.agent}</b><em>{r.dTmc >= .2 ? `TMC +${F1(r.dTmc * 100)}%` : ''}{r.dTmc >= .2 && r.dTpr >= .2 ? ' · ' : ''}{r.dTpr >= .2 ? `TPR +${F1(r.dTpr * 100)}%` : ''}</em></div>) : <p className="none">Nenhum agente acima do limite.</p>}</div>
+      </div>
     </section>
 
     {focusAgent && <section className="aiPanel">
