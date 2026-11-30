@@ -6,9 +6,8 @@ import './report-online.css';
 // Os dados ficam salvos no navegador e podem ser compartilhados por link (o report vai dentro do próprio link).
 const STORAGE = 'rel360-report-online-v1';
 const IES = ['PUCRS', 'FAAP', 'PUC-SP', 'FSL', 'FIA', 'UNESC', 'IMPACTA'];
-const CATS = ['ACESSOS', 'ATENDIMENTO', 'CURSO/CRONOGRAMA', 'DOCUMENTOS', 'FINANCEIRO', 'PLATAFORMA', 'MATRÍCULA', 'AVALIAÇÕES/NOTAS', 'OUTROS'];
 const today = () => new Date().toISOString().slice(0, 10);
-const blank = () => ({ title: 'Report de atendimento', date: today(), period: '', rows: IES.map(ie => ({ ie, volume: '', tpr: '', tmc: '', cat: '', motivo: '' })) });
+const blank = () => ({ title: 'Report de atendimento', date: today(), period: '', rows: IES.map(ie => ({ ie, volume: '', tpr: '', tmc: '', motivo: '' })) });
 
 // "2:58", "02:58", "1:02:58" ou só segundos -> segundos
 const toSec = v => { const s = String(v || '').trim(); if (!s) return null; if (/^\d+$/.test(s)) return Number(s); const p = s.split(':').map(Number); if (p.some(n => !Number.isFinite(n))) return null; return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : null; };
@@ -22,7 +21,8 @@ const decode = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+
 
 export default function ReportOnlinePage() {
   const shared = useMemo(() => { try { const h = window.location.hash.match(/^#r=(.+)$/); return h ? decode(h[1]) : null; } catch { return null; } }, []);
-  const [data, setData] = useState(() => { if (shared) return shared; try { const s = localStorage.getItem(STORAGE); return s ? JSON.parse(s) : blank(); } catch { return blank(); } });
+  const merge = d => ({ ...d, rows: d.rows.map(r => ({ ...r, motivo: [r.cat, r.motivo].filter(Boolean).join(' - '), cat: '' })) });
+  const [data, setData] = useState(() => { if (shared) return merge(shared); try { const s = localStorage.getItem(STORAGE); return s ? merge(JSON.parse(s)) : blank(); } catch { return blank(); } });
   const [edit, setEdit] = useState(!shared);
   const [readOnly, setReadOnly] = useState(!!shared);
   const [sort, setSort] = useState('volume');
@@ -47,7 +47,7 @@ export default function ReportOnlinePage() {
   const copyText = async () => {
     const lines = [`*${data.title}* — ${brDate(data.date)}${data.period ? ` (${data.period})` : ''}`, '', `Volume total: ${F(volume)}`, `TPR médio: ${T(tpr)}`, `TMC médio: ${T(tmc)}`, '', '*Indicadores por IE*',
       ...sorted.map(r => `• ${r.ie}: ${F(r.volume)} atend. | TPR ${fmtTime(r.tpr) || '—'} | TMC ${fmtTime(r.tmc) || '—'}`), '', '*Motivo principal*',
-      ...sorted.filter(r => r.cat || r.motivo).map(r => `• ${r.ie}: ${[r.cat, r.motivo].filter(Boolean).join(' - ')}`)];
+      ...sorted.filter(r => r.motivo).map(r => `• ${r.ie}: ${r.motivo}`)];
     try { await navigator.clipboard.writeText(lines.join('\n')); flash('Resumo copiado. Pode colar no WhatsApp, Teams ou e-mail.'); } catch { window.prompt('Copie o resumo:', lines.join('\n')); }
   };
   const clear = () => { if (window.confirm('Limpar todos os campos do report?')) { setData(blank()); setEdit(true); } };
@@ -81,19 +81,18 @@ export default function ReportOnlinePage() {
       <h3>Preenchimento por IE</h3>
       <p>Digite os dados da Twilio. TPR e TMC podem ser digitados como <b>2:58</b>, <b>00:02:58</b> ou em segundos. O consolidado acima atualiza na hora e tudo fica salvo neste navegador.</p>
       <div className="roScroll"><table className="roForm">
-        <thead><tr><th>IE</th><th>Volume</th><th>TPR</th><th>TMC</th><th>Categoria do motivo</th><th>Motivo principal</th><th /></tr></thead>
+        <thead><tr><th>IE</th><th>Volume</th><th>TPR</th><th>TMC</th><th>Motivo principal</th><th /></tr></thead>
         <tbody>{data.rows.map((r, i) => <tr key={i} className={invalid(r) ? 'err' : ''}>
           <td><input className="ie" value={r.ie} onChange={e => set(i, 'ie', e.target.value.toUpperCase())} /></td>
           <td><input className="num" inputMode="numeric" placeholder="0" value={r.volume} onChange={e => set(i, 'volume', e.target.value.replace(/\D/g, ''))} /></td>
           <td><input className="time" placeholder="00:00:00" value={r.tpr} onChange={e => set(i, 'tpr', e.target.value)} onBlur={e => toSec(e.target.value) != null && set(i, 'tpr', T(toSec(e.target.value)))} /></td>
           <td><input className="time" placeholder="00:00:00" value={r.tmc} onChange={e => set(i, 'tmc', e.target.value)} onBlur={e => toSec(e.target.value) != null && set(i, 'tmc', T(toSec(e.target.value)))} /></td>
-          <td><select value={r.cat} onChange={e => set(i, 'cat', e.target.value)}><option value="">—</option>{CATS.map(c => <option key={c}>{c}</option>)}</select></td>
-          <td><input className="mot" list="roMotivos" placeholder="ex.: Dúvidas de primeiro acesso" value={r.motivo} onChange={e => set(i, 'motivo', e.target.value)} /></td>
+          <td><input className="mot" list="roMotivos" placeholder="ex.: ACESSOS - Dúvidas de primeiro acesso" value={r.motivo} onChange={e => set(i, 'motivo', e.target.value)} /></td>
           <td><button className="del" title="Remover IE" onClick={() => setData(d => ({ ...d, rows: d.rows.filter((_, j) => j !== i) }))}><Trash2 size={14} /></button></td>
         </tr>)}</tbody>
       </table></div>
-      <datalist id="roMotivos">{[...new Set(data.rows.map(r => r.motivo).filter(Boolean).concat(['Dúvidas de primeiro acesso', 'Declaração de conclusão', 'Dúvidas sobre certificação', 'Orientação sobre prazos do curso', 'Falta de interação do aluno', 'Segunda via de boleto', 'Acesso à plataforma']))].map(m => <option key={m} value={m} />)}</datalist>
-      <button className="roAdd" onClick={() => setData(d => ({ ...d, rows: [...d.rows, { ie: '', volume: '', tpr: '', tmc: '', cat: '', motivo: '' }] }))}><Plus size={15} /> Adicionar IE</button>
+      <datalist id="roMotivos">{[...new Set(data.rows.map(r => r.motivo).filter(Boolean))].map(m => <option key={m} value={m} />)}</datalist>
+      <button className="roAdd" onClick={() => setData(d => ({ ...d, rows: [...d.rows, { ie: '', volume: '', tpr: '', tmc: '', motivo: '' }] }))}><Plus size={15} /> Adicionar IE</button>
       {data.rows.some(invalid) && <div className="roWarn">Há tempos em formato inválido (linhas em vermelho). Use 00:02:58, 2:58 ou segundos.</div>}
     </section> : null}
 
@@ -113,8 +112,8 @@ export default function ReportOnlinePage() {
         <h3 className="center">Motivos de contato</h3>
         <table className="roTable">
           <thead><tr><th>IE</th><th>Motivo principal</th></tr></thead>
-          <tbody>{sorted.filter(r => r.cat || r.motivo).map(r => <tr key={r.ie}><td>{r.ie}</td><td>{r.cat && <b>{r.cat}</b>}{r.cat && r.motivo ? ' - ' : ''}{r.motivo}</td></tr>)}
-            {!sorted.some(r => r.cat || r.motivo) && <tr><td colSpan={2} className="empty">Nenhum motivo preenchido.</td></tr>}</tbody>
+          <tbody>{sorted.filter(r => r.motivo).map(r => <tr key={r.ie}><td>{r.ie}</td><td>{r.motivo}</td></tr>)}
+            {!sorted.some(r => r.motivo) && <tr><td colSpan={2} className="empty">Nenhum motivo preenchido.</td></tr>}</tbody>
         </table>
       </section>
     </div>
