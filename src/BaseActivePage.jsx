@@ -16,23 +16,25 @@ const P = (n, d = 1) => `${n >= 0 ? '+' : ''}${Number(n).toLocaleString('pt-BR',
 const Spark = ({ vals, color }) => { const v = vals.filter(x => x != null); if (v.length < 2) return null; const min = Math.min(...v), max = Math.max(...v), w = 90, h = 26; const pts = vals.map((x, i) => x == null ? null : `${(i / (vals.length - 1)) * w},${h - 2 - (max === min ? h / 2 : (x - min) / (max - min) * (h - 4))}`).filter(Boolean).join(' '); return <svg width={w} height={h}><polyline points={pts} fill="none" stroke={color} strokeWidth="2" /></svg>; };
 
 export default function BaseActivePage() {
-  const rows = [...activeBase].sort((a, b) => a.order - b.order);
-  const available = SERIES.filter(s => rows.some(r => r[s.key] != null));
+  const rowsAll = [...activeBase].sort((a, b) => a.order - b.order);
+  const [from, setFrom] = useState(0), [to, setTo] = useState(rowsAll.length - 1);
+  const rows = rowsAll.slice(from, to + 1);
+  const available = SERIES.filter(s => rowsAll.some(r => r[s.key] != null));
   const [sel, setSel] = useState([]), [mode, setMode] = useState('volume');
   const series = sel.length ? available.filter(s => sel.includes(s.label)) : available;
-  const periods = rows.map(r => r.period), last = rows[rows.length - 1], prev = rows[rows.length - 2], first = rows[0];
+  const last = rows[rows.length - 1], prev = rowsAll[to - 1] || null, first = rows[0];   /* "último mês" compara com o mês anterior ao fim do período, mesmo fora do filtro */
   const sum = (r, list = series) => list.reduce((s, x) => s + (r[x.key] || 0), 0);
   const firstIdx = s => rows.findIndex(r => r[s.key] != null);
   const existing = series.filter(s => firstIdx(s) === 0), newcomers = series.filter(s => firstIdx(s) > 0);
 
-  const total = sum(last), totalPrev = sum(prev);
+  const total = sum(last), totalPrev = prev ? sum(prev) : null;
   const organic = sum(first, existing) ? (sum(last, existing) / sum(first, existing) - 1) * 100 : 0;
   const withNew = sum(first) ? (total / sum(first) - 1) * 100 : 0;
   const monthly = rows.slice(1).map((r, i) => sum(r, existing) / sum(rows[i], existing) - 1);
   const avgMonthly = monthly.length ? monthly.reduce((s, x) => s + x, 0) / monthly.length * 100 : 0;
 
-  const table = series.map(s => {
-    const fi = firstIdx(s), start = rows[fi]?.[s.key], now = last[s.key], before = prev[s.key];
+  const table = series.filter(s => last[s.key] != null).map(s => {
+    const fi = firstIdx(s), start = rows[fi]?.[s.key], now = last[s.key], before = prev?.[s.key];
     return { ...s, now, share: total ? now / total * 100 : 0, gain: now - start, growth: start ? (now / start - 1) * 100 : null, startP: rows[fi]?.period, isNew: fi > 0, lastGain: before != null ? now - before : null, lastPct: before ? (now / before - 1) * 100 : null, vals: rows.map(r => r[s.key] ?? null) };
   }).sort((a, b) => b.now - a.now);
 
@@ -43,14 +45,19 @@ export default function BaseActivePage() {
   const pucrs = table.find(t => t.label === 'PUCRS'), pFirst = first['PUCRS Online'] / sum(first) * 100;
 
   return <div className="baPage">
-    <div className="baNote">Observação: a base de ativos de Graduação e a base GPO não estão incluídas nos dados apresentados. Série de {first.period} a {last.period}.</div>
-    <div className="baFilters"><MultiSelectFilter label="IE" options={available.map(s => s.label)} value={sel} onChange={setSel} allLabel="Todas" /></div>
+    <div className="baNote">Observação: a base de ativos de Graduação e a base GPO não estão incluídas nos dados apresentados. Série disponível de {rowsAll[0].period} a {rowsAll[rowsAll.length - 1].period}.</div>
+    <div className="baFilters">
+      <label className="baSel">De<select value={from} onChange={e => { const v = Number(e.target.value); setFrom(v); if (v > to) setTo(v); }}>{rowsAll.map((r, i) => <option key={r.period} value={i}>{r.period}</option>)}</select></label>
+      <label className="baSel">Até<select value={to} onChange={e => { const v = Number(e.target.value); setTo(v); if (v < from) setFrom(v); }}>{rowsAll.map((r, i) => <option key={r.period} value={i}>{r.period}</option>)}</select></label>
+      {(from > 0 || to < rowsAll.length - 1) && <button className="baReset" onClick={() => { setFrom(0); setTo(rowsAll.length - 1); }}>Período completo</button>}
+      <MultiSelectFilter label="IE" options={available.map(s => s.label)} value={sel} onChange={setSel} allLabel="Todas" />
+    </div>
 
     <div className="baCards">
       <div><small>Base atual</small><b>{F(total)}</b><span>alunos ativos em {last.period}</span></div>
-      <div className="ok"><small>Crescimento no período</small><b>{P(organic)}</b><span>{existing.length} IEs presentes desde {first.period}{newcomers.length ? ` · com ${newcomers.map(n => n.label).join(', ')}: ${P(withNew)}` : ''}</span></div>
-      <div className="blue"><small>Novos alunos no último mês</small><b>{(total - totalPrev >= 0 ? '+' : '') + F(total - totalPrev)}</b><span>{P(totalPrev ? (total / totalPrev - 1) * 100 : 0)} de {prev.period} para {last.period}</span></div>
-      <div className="mute"><small>Crescimento médio por mês</small><b>{P(avgMonthly)}</b><span>média mensal das IEs presentes desde {first.period}</span></div>
+      <div className="ok"><small>Crescimento no período</small><b>{rows.length > 1 ? P(organic) : '—'}</b><span>{rows.length < 2 ? 'escolha mais de um mês no período' : ''}{rows.length > 1 && <>{existing.length} IEs presentes desde {first.period}</>}{newcomers.length ? ` · com ${newcomers.map(n => n.label).join(', ')}: ${P(withNew)}` : ''}</span></div>
+      <div className="blue"><small>Novos alunos no último mês</small><b>{prev ? (total - totalPrev >= 0 ? '+' : '') + F(total - totalPrev) : '—'}</b><span>{prev ? `${P(totalPrev ? (total / totalPrev - 1) * 100 : 0)} de ${prev.period} para ${last.period}` : 'sem mês anterior'}</span></div>
+      <div className="mute"><small>Crescimento médio por mês</small><b>{rows.length > 1 ? P(avgMonthly) : '—'}</b><span>{rows.length > 1 ? `média mensal das IEs presentes desde ${first.period}` : 'escolha mais de um mês no período'}</span></div>
     </div>
 
     <section className="baPanel">
@@ -63,7 +70,7 @@ export default function BaseActivePage() {
           <td>+{F(t.gain)}</td><td className={t.growth >= 50 ? 'hot' : ''}>{t.growth == null ? '—' : P(t.growth, 0)}</td>
           <td>{t.lastGain == null ? '—' : <>{(t.lastGain >= 0 ? '+' : '') + F(t.lastGain)} <small>({P(t.lastPct)})</small></>}</td>
           <td><Spark vals={t.vals} color={t.color} /></td></tr>)}</tbody>
-        <tfoot><tr><td className="name">Total</td><td>{F(total)}</td><td>100%</td><td>+{F(total - sum(first))}</td><td>{P(withNew, 0)}</td><td>{(total - totalPrev >= 0 ? '+' : '') + F(total - totalPrev)}</td><td /></tr></tfoot>
+        <tfoot><tr><td className="name">Total</td><td>{F(total)}</td><td>100%</td><td>+{F(total - sum(first))}</td><td>{P(withNew, 0)}</td><td>{prev ? (total - totalPrev >= 0 ? '+' : '') + F(total - totalPrev) : '—'}</td><td /></tr></tfoot>
       </table></div>
     </section>
 
