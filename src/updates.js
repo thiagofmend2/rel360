@@ -11,7 +11,7 @@ export const updates = {
   agentIndicators: '',  // Indicadores por agente
   bulletins: '',        // Boletins Informativos
   logbook: '',          // Diário de Bordo
-  monitoring: '',       // Monitorias
+  monitoring: '2026-11-30',    // Monitorias
   ies: '',              // Instituições
   base: '',             // Base de ativos
   tickets: '2026-11-27',        // Chamados
