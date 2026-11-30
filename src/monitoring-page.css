@@ -35,3 +35,4 @@
 .mFbGrid .pos{background:#f0fdf4}.mFbGrid .imp{background:#fffbeb}.mFbGrid .act{background:#eff6ff}
 @media(max-width:1100px){.mCards{grid-template-columns:repeat(2,1fr)}.mGrid,.mFbGrid{grid-template-columns:1fr}.mFilters{grid-template-columns:1fr 1fr}.mScale{grid-column:1/-1;justify-content:flex-start}}
 .mFbScores .final .mBadge{align-self:flex-start}
+.mFilters .multiMenu{left:0;right:auto}
