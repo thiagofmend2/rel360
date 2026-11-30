@@ -80,6 +80,8 @@ export default function MonitoringPage() {
 
   const Badge = ({ v }) => { const r = rate(v); return r ? <span className="mBadge" style={{ background: r.bg, color: r.color }}>{r.name}</span> : null; };
   return <div className="mPage">
+    {/* a caixa dos filtros abre para a direita (não fica atrás do menu lateral) */}
+    <style>{`.mFilters .multiMenu{left:0!important;right:auto!important}`}</style>
     <div className="mFilters">
       <MultiSelectFilter label="Mês" options={monthsAll} value={ms} onChange={v => { setMs(v); setFbMonth(null); }} />
       <MultiSelectFilter label="Agente" options={agentsAll} value={as} onChange={v => { setAs(v); setFbMonth(null); }} />
