@@ -35,3 +35,4 @@
 .hl.fast em{color:#15803d}.hl.warn em{color:#b91c1c}
 .hl .none{color:#64748b;font-size:12px;margin:8px 0 0}
 @media(max-width:1000px){.aiHighlights{grid-template-columns:1fr}}
+.hl.tmc{border-top-color:#7c3aed}.hl.tmc em{color:#6d28d9}

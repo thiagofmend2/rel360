@@ -68,9 +68,9 @@ export default function AgentIndicatorsPage() {
   // destaques e produtividade relativa
   const active = rows.filter(r => r.days >= 3);
   const avgPerDay = active.length ? active.reduce((a, r) => a + r.perDay, 0) / active.length : 0;
-  const topProd = [...active].sort((a, b) => b.perDay - a.perDay).slice(0, 5);
-  const topFast = rows.filter(r => r.dTpr != null && r.dTpr < 0).sort((a, b) => a.dTpr - b.dTpr).slice(0, 5);
-  const attention = rows.filter(r => (r.dTmc ?? 0) >= .2 || (r.dTpr ?? 0) >= .2).sort((a, b) => Math.max(b.dTmc ?? 0, b.dTpr ?? 0) - Math.max(a.dTmc ?? 0, a.dTpr ?? 0)).slice(0, 5);
+  const topVol = [...rows].sort((a, b) => b.total - a.total).slice(0, 5);
+  const topTpr = rows.filter(r => r.wa >= MINWA && r.tpr != null).sort((a, b) => a.tpr - b.tpr).slice(0, 5);
+  const topTmc = rows.filter(r => r.wa >= MINWA && r.tmc != null).sort((a, b) => a.tmc - b.tmc).slice(0, 5);
 
   // perfil do agente: evolução mensal vs time
   const focusAgent = as.length === 1 ? as[0] : (focus && rows.some(r => r.agent === focus) ? focus : sorted[0]?.agent);
@@ -127,14 +127,14 @@ export default function AgentIndicatorsPage() {
     </section>
 
     <section className="aiPanel">
-      <div className="aiPanelHead"><div><h3>Destaques do período</h3><p>Resumo para leitura rápida. Tempos comparados com a média das IEs que cada agente atende; só entram agentes com pelo menos 30 atendimentos de WhatsApp.</p></div></div>
+      <div className="aiPanelHead"><div><h3>Destaques do período</h3><p>Top 5 de cada indicador no período filtrado. Em TPR e TMC só entram agentes com pelo menos 30 atendimentos de WhatsApp, para não premiar quem atendeu poucas conversas.</p></div></div>
       <div className="aiHighlights">
-        <div className="hl prod"><h4>Maior produtividade</h4><small>atendimentos por dia trabalhado</small>
-          {topProd.map((r, i) => <div key={r.agent} className="hlRow"><span className="pos">{i + 1}</span><b>{r.agent}</b><em>{F(r.perDay)}/dia</em></div>)}</div>
-        <div className="hl fast"><h4>Respostas mais rápidas</h4><small>TPR abaixo da média da fila</small>
-          {topFast.length ? topFast.map((r, i) => <div key={r.agent} className="hlRow"><span className="pos">{i + 1}</span><b>{r.agent}</b><em>{T(r.tpr)} · {F1(r.dTpr * 100)}%</em></div>) : <p className="none">Ninguém abaixo da média no período.</p>}</div>
-        <div className="hl warn"><h4>Pontos de atenção</h4><small>TPR ou TMC 20% acima da média da fila</small>
-          {attention.length ? attention.map(r => <div key={r.agent} className="hlRow"><span className="pos">!</span><b>{r.agent}</b><em>{r.dTmc >= .2 ? `TMC +${F1(r.dTmc * 100)}%` : ''}{r.dTmc >= .2 && r.dTpr >= .2 ? ' · ' : ''}{r.dTpr >= .2 ? `TPR +${F1(r.dTpr * 100)}%` : ''}</em></div>) : <p className="none">Nenhum agente acima do limite.</p>}</div>
+        <div className="hl prod"><h4>Maior volume de atendimentos</h4><small>total do período (WhatsApp + e-mail)</small>
+          {topVol.map((r, i) => <div key={r.agent} className="hlRow"><span className="pos">{i + 1}</span><b>{r.agent}</b><em>{F(r.total)}</em></div>)}</div>
+        <div className="hl fast"><h4>Menor TPR</h4><small>tempo de primeira resposta no WhatsApp</small>
+          {topTpr.length ? topTpr.map((r, i) => <div key={r.agent} className="hlRow"><span className="pos">{i + 1}</span><b>{r.agent}</b><em>{T(r.tpr)}</em></div>) : <p className="none">Sem agentes com volume suficiente.</p>}</div>
+        <div className="hl tmc"><h4>Menor TMC</h4><small>tempo médio de conversa no WhatsApp</small>
+          {topTmc.length ? topTmc.map((r, i) => <div key={r.agent} className="hlRow"><span className="pos">{i + 1}</span><b>{r.agent}</b><em>{T(r.tmc)}</em></div>) : <p className="none">Sem agentes com volume suficiente.</p>}</div>
       </div>
     </section>
 
