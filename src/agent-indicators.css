@@ -1,0 +1,26 @@
+.aiPage{display:flex;flex-direction:column;gap:16px;color:#0f172a}
+.aiHead span{font-size:12px;font-weight:800;letter-spacing:.06em;color:#f97316;text-transform:uppercase}.aiHead h2{margin:4px 0}.aiHead p{margin:0;color:#64748b;font-size:13px}
+.aiFilters{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px}
+.aiCards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.aiCards>div{background:#fff;border:1px solid #e5e7eb;border-top:3px solid #f97316;border-radius:14px;padding:16px}
+.aiCards small,.aiCards span{display:block;color:#64748b;font-size:12px}.aiCards b{display:block;font-size:26px;margin:4px 0}
+.aiPanel{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.aiPanelHead h3{margin:0}.aiPanelHead p{margin:6px 0 12px;color:#64748b;font-size:13px;max-width:900px}
+.aiPanelHead b.good{color:#15803d}.aiPanelHead b.bad{color:#b91c1c}
+.aiScroll{overflow-x:auto}
+.aiTable{width:100%;border-collapse:collapse;font-size:13px;min-width:1050px}
+.aiTable th{background:#07142f;color:#fff;padding:9px 10px;text-align:right;white-space:nowrap;cursor:pointer;user-select:none;font-weight:700}
+.aiTable th:first-child,.aiTable th:nth-child(2){text-align:left}.aiTable th.on{background:#1e293b}
+.aiTable td{padding:8px 10px;text-align:right;border-bottom:1px solid #e2e8f0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.aiTable td.name{text-align:left}.aiTable td.name button{border:0;background:none;font:inherit;font-weight:700;color:#0f172a;cursor:pointer;padding:0}
+.aiTable td.left{text-align:left}.aiTable td.strong{font-weight:800}.aiTable td.small{font-size:11px;color:#64748b}
+.aiTable td.good{color:#15803d;font-weight:700;background:#f0fdf4}.aiTable td.bad{color:#b91c1c;font-weight:700;background:#fef2f2}
+.aiTable td.up{color:#1d4ed8;font-weight:700}.aiTable td.down{color:#c2410c;font-weight:700}
+.aiTable tr.opened td{background:#fff7ed}.aiTable tr.sub td{background:#f8fafc;font-size:12px}.aiTable td.name.sub{padding-left:28px;color:#475569}
+.aiTable tbody tr:not(.sub):hover td{background:#f8fafc}
+.aiTable tfoot td{background:#f1f5f9;font-weight:800;border-bottom:0}
+.teamTag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}.teamTag.rel{background:#fff7ed;color:#c2410c}.teamTag.can{background:#f0fdf4;color:#15803d}.teamTag.both{background:#eff6ff;color:#1d4ed8}
+.aiTip{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;box-shadow:0 8px 20px rgba(15,23,42,.12);font-size:12px}.aiTip b,.aiTip span{display:block}
+.aiQuad{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#475569;margin-top:6px}.aiQuad .g{color:#15803d}.aiQuad .r{color:#b91c1c}
+.aiProfile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.aiProfile h4{margin:0 0 6px;font-size:13px;color:#475569}
+@media(max-width:1100px){.aiCards{grid-template-columns:repeat(2,1fr)}.aiProfile{grid-template-columns:1fr}.aiFilters{grid-template-columns:repeat(2,1fr)}}
