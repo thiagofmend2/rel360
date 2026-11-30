@@ -65,6 +65,11 @@ export default function AgentIndicatorsPage() {
   const th = (k, label, title) => <th onClick={() => setSort(s => ({ k, d: s.k === k ? -s.d : (k === 'agent' ? 1 : -1) }))} className={sort.k === k ? 'on' : ''} title={title}>{label}{sort.k === k ? (sort.d < 0 ? ' ▼' : ' ▲') : ''}</th>;
   const dCell = v => v == null ? <td>—</td> : <td className={v <= -0.1 ? 'good' : v >= 0.1 ? 'bad' : ''}>{v > 0 ? '+' : ''}{F1(v * 100)}%</td>;
 
+  // agente filtrado sozinho: mostra as IEs que ele atendeu
+  const soloRow = as.length === 1 ? rows.find(r => r.agent === as[0]) : null;
+  const soloMax = soloRow ? Math.max(...soloRow.byIe.map(b => b.total), 1) : 1;
+  const soloData = soloRow ? soloRow.byIe.map(b => ({ ...b, pad: soloMax * 0.002, lbl: `${F(b.total)} · ${F1(b.total / soloRow.total * 100)}%` })) : [];
+
   // destaques e produtividade relativa
   const active = rows.filter(r => r.days >= 3);
   const avgPerDay = active.length ? active.reduce((a, r) => a + r.perDay, 0) / active.length : 0;
@@ -105,6 +110,26 @@ export default function AgentIndicatorsPage() {
       <div><small>TMC médio do time</small><b>{T(team.tmc)}</b><span>tempo médio de conversa</span></div>
     </div>
 
+
+    {soloRow && <section className="aiPanel">
+      <div className="aiPanelHead"><div><h3>IEs atendidas por {soloRow.agent}</h3><p>{soloRow.byIe.length} {soloRow.byIe.length === 1 ? 'IE atendida' : 'IEs atendidas'} no período filtrado, com o volume e os tempos em cada uma. TPR e TMC são do WhatsApp.</p></div></div>
+      <div className="aiSolo">
+        <div style={{ height: Math.max(200, soloRow.byIe.length * 42 + 30) }}><ResponsiveContainer>
+          <BarChart data={soloData} layout="vertical" margin={{ top: 4, right: 130, left: 10, bottom: 4 }}>
+            <CartesianGrid strokeDasharray="3 3" horizontal={false} /><XAxis type="number" hide /><YAxis type="category" dataKey="ie" width={100} tick={{ fontSize: 12 }} />
+            <Tooltip formatter={(v, n) => n === "pad" ? [null, null] : [F(v), n]} /><Legend />
+            <Bar dataKey="wa" name="WhatsApp" stackId="s" fill="#16a34a" isAnimationActive={false} />
+            <Bar dataKey="em" name="E-mail" stackId="s" fill="#2563eb" isAnimationActive={false} />
+            <Bar dataKey="pad" stackId="s" fill="transparent" legendType="none" isAnimationActive={false}><LabelList dataKey="lbl" position="right" style={{ fontSize: 11, fontWeight: 700, fill: '#334155', whiteSpace: 'nowrap' }} width={160} /></Bar>
+          </BarChart>
+        </ResponsiveContainer></div>
+        <div className="aiScroll"><table className="aiTable soloTable">
+          <thead><tr><th>IE</th><th>Atendimentos</th><th>% do agente</th><th>WhatsApp</th><th>E-mail</th><th>Dias</th><th>TPR</th><th>TMC</th></tr></thead>
+          <tbody>{soloRow.byIe.map(b => <tr key={b.ie}><td className="name">{b.ie}</td><td className="strong">{F(b.total)}</td><td>{F1(b.total / soloRow.total * 100)}%</td><td>{F(b.wa)}</td><td>{F(b.em)}</td><td>{b.days}</td><td>{T(b.tpr)}</td><td>{T(b.tmc)}</td></tr>)}</tbody>
+          <tfoot><tr><td className="name">Total</td><td>{F(soloRow.total)}</td><td>100%</td><td>{F(soloRow.wa)}</td><td>{F(soloRow.em)}</td><td>{soloRow.days}</td><td>{T(soloRow.tpr)}</td><td>{T(soloRow.tmc)}</td></tr></tfoot>
+        </table></div>
+      </div>
+    </section>}
     <section className="aiPanel">
       <div className="aiPanelHead"><div><h3>Ranking de agentes</h3><p>Clique no título da coluna para ordenar e no nome para ver o detalhe por IE.</p></div></div>
       <div className="aiScroll"><table className="aiTable">

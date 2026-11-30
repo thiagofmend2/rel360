@@ -36,3 +36,6 @@
 .hl .none{color:#64748b;font-size:12px;margin:8px 0 0}
 @media(max-width:1000px){.aiHighlights{grid-template-columns:1fr}}
 .hl.tmc{border-top-color:#7c3aed}.hl.tmc em{color:#6d28d9}
+.aiSolo{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:20px;align-items:start}
+.aiTable.soloTable{min-width:0}.aiTable.soloTable th,.aiTable.soloTable td{padding:8px 8px;font-size:12px}
+@media(max-width:1100px){.aiSolo{grid-template-columns:1fr}}
