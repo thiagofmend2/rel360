@@ -82,7 +82,7 @@ export default function IeComparison({ ies, names, ieList, periodMonths, chartMo
           <td className="ieName">Total</td><td>{F(tot.total)}</td><td>100%</td><td>{F(tot.whatsapp)}</td><td>{F(tot.email)}</td>
           {prevMonth && <td />}
           <td>{wAvg(allRows, 'tpr') == null ? '—' : T(wAvg(allRows, 'tpr'))}</td><td>{wAvg(allRows, 'tmc') == null ? '—' : T(wAvg(allRows, 'tmc'))}</td>
-          <td>{F(rows.reduce((a, b) => a + (b.active || 0), 0))}</td>
+          <td>{rows.some(b => b.active) ? F(rows.reduce((a, b) => a + (b.active || 0), 0)) : '—'}</td>
         </tr></tfoot>
       </table></div>
     </section>

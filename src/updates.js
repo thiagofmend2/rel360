@@ -2,7 +2,7 @@
 // Formato: 'AAAA-MM-DD'. Ao atualizar os dados de uma página, troque só a data dela aqui.
 // Página sem data ('') não mostra o aviso.
 export const updates = {
-  geral_rel: '',        // Visão Geral – Relacionamento
+  geral_rel: '2026-12-01',      // Visão Geral – Relacionamento
   geral_can: '',        // Visão Geral – Canais Especiais
   reasons: '',          // Motivos de contato – Relacionamento
   specialReasons: '',   // Motivos de contato – Canais Especiais
