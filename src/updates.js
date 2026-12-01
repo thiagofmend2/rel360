@@ -3,7 +3,7 @@
 // Página sem data ('') não mostra o aviso.
 export const updates = {
   geral_rel: '2026-12-01',      // Visão Geral – Relacionamento
-  geral_can: '',        // Visão Geral – Canais Especiais
+  geral_can: '2026-12-01',      // Visão Geral – Canais Especiais
   reasons: '',          // Motivos de contato – Relacionamento
   specialReasons: '',   // Motivos de contato – Canais Especiais
   reputation: '',       // Evolução Reputacional
