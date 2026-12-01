@@ -16,11 +16,15 @@ const W = (rows, k) => { const q = rows.filter(x => x[k] != null && x.volume > 0
 // Nome de exibição igual ao da Performance Geral (primeiro nome)
 const SPECIAL = { 'bruna huppes': 'Bruna Huppes', 'marina sena': 'Stela', 'maria stela souza sena': 'Stela', 'stela': 'Stela', 'manuela de paulo paiva': 'Manu', 'joao lucas de souza goncalves mazzei': 'João', 'joao': 'João' };
 const key = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-const NAME = n => SPECIAL[key(n)] || String(n || '').trim().split(/\s+/)[0].replace(/^./, c => c.toUpperCase());
+const NAME = n => { if (SPECIAL[key(n)]) return SPECIAL[key(n)]; const first = String(n || '').trim().split(/\s+/)[0]; return SPECIAL[key(first)] || first.replace(/^./, c => c.toUpperCase()); };
 const IE_NAME = { 'SÍRIO': 'FSL', 'SIRIO': 'FSL', 'SANTA CASA': 'Santa Casa', 'IE PARCEIRA': 'IE Parceira', 'UNINASSAU': 'UNINASSAU' };
 const IE = s => IE_NAME[String(s).toUpperCase()] || s;
 
-const teamOf = (() => { const m = new Map(performanceHistory.map(x => [`${x.name}|${x.date}`, x.team])); return (name, date, fallback) => m.get(`${name}|${date}`) || fallback || 'Relacionamento'; })();
+// Mudanças de equipe com data de início (valem mesmo para dias que ainda não estão na Performance Geral)
+const TEAM_CHANGES = [['Alan', '2026-11-01', 'Canais Especiais']];
+const teamOf = (() => { const m = new Map(performanceHistory.map(x => [`${x.name}|${x.date}`, x.team])); return (name, date, fallback) => {
+  const ch = TEAM_CHANGES.filter(([n, d]) => n === name && date >= d).pop(); if (ch) return ch[2];
+  return m.get(`${name}|${date}`) || fallback || 'Relacionamento'; }; })();
 
 const WA = whatsappAgentData.map(x => { const agent = NAME(x[3]); return { date: x[0], month: x[1], m: MONTHS.indexOf(x[1]) + 1, ie: IE(x[2]), agent, volume: x[4], tpr: x[5], tmc: x[6], team: teamOf(agent, x[0]) }; });
 const EM = emailAgentIeData.map(x => { const agent = NAME(x[3]); return { date: x[0], month: x[1], m: MONTHS.indexOf(x[1]) + 1, ie: IE(x[2]), agent, volume: x[4], team: teamOf(agent, x[0], x[5]) }; });
@@ -96,6 +100,7 @@ export default function AgentIndicatorsPage() {
     return <text x={p.x + p.width / 2} y={p.y - extra - 6} textAnchor="middle" fontSize={10} fontWeight={700} fill="#0f172a">{F(r.total)}</text>; };
   return <div className="aiPage">
     <div className="aiHead"><span>Indicadores por agente</span><h2>Produtividade e qualidade por agente</h2><p>TPR e TMC são do WhatsApp, ponderados pelo volume. E-mail disponível a partir de junho.</p></div>
+    <div className="aiNotice">ℹ️ Os volumes desta página contam as conversas atendidas por cada agente, <b>incluindo transferências</b>: uma conversa transferida aparece para os dois agentes. Por isso, o total é maior que o da Visão Geral, que conta só os atendimentos recebidos no dia.</div>
     <div className="aiFilters">
       <MultiSelectFilter label="Equipe" options={['Relacionamento', 'Canais Especiais']} value={teams} onChange={setTeams} allLabel="Todas" />
       <MultiSelectFilter label="Mês" options={months} value={ms} onChange={setMs} />

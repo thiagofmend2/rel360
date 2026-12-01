@@ -39,3 +39,4 @@
 .aiSolo{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:20px;align-items:start}
 .aiTable.soloTable{min-width:0}.aiTable.soloTable th,.aiTable.soloTable td{padding:8px 8px;font-size:12px}
 @media(max-width:1100px){.aiSolo{grid-template-columns:1fr}}
+.aiNotice{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:11px 16px;color:#1e3a8a;font-size:13px;line-height:1.45}
