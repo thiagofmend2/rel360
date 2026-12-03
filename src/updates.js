@@ -9,7 +9,7 @@ export const updates = {
   reputation: '2026-12-03',       // Evolução Reputacional
   perf: '2026-12-03',   // Performance Geral
   agentIndicators: '2026-12-01',// Indicadores por agente
-  bulletins: '',        // Boletins Informativos
+  bulletins: '2026-12-03',        // Boletins Informativos
   logbook: '2026-11-30',    // Diário de Bordo
   monitoring: '2026-11-30',    // Monitorias
   ies: '',              // Instituições
