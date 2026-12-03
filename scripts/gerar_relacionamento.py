@@ -24,3 +24,25 @@ s = s[:m.start(2)] + json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
 open(DATA, 'w', encoding='utf-8').write(s)
 print(len(rows), 'linhas | meses:', sorted({r[0] for r in rows}))
 for a in avisos: print('  aviso:', a)
+
+# ---- Base de ativos (activeBase), a partir da mesma aba, coluna "Base de ativos"
+ORDEM = ['FAAP Online', 'FIA Online', 'FSL Digital', 'IMPACTA Digital', 'PUCRS Online', 'Santa Casa Online', 'UNESC Digital', 'PUCSP Digital']
+NOME_MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+base = {}
+for r in ws.iter_rows(min_row=6, values_only=True):
+    comp, ano, mes, ie, *_ , b = (list(r) + [None] * 9)[:9]
+    if not ie or not mes or not b: continue
+    base.setdefault((int(ano), M[str(mes).strip().lower()[:3]]), {})[ie.strip()] = int(b)
+ies_base = ORDEM + sorted({ie for v in base.values() for ie in v} - set(ORDEM))
+ab = []
+for (ano, mes) in sorted(base):
+    row = {'period': f'{NOME_MES[mes - 1]}/{str(ano)[2:]}', 'order': mes}
+    for ie in ies_base: row[ie] = base[(ano, mes)].get(ie)
+    row['Consolidado'] = sum(v for v in base[(ano, mes)].values())
+    ab.append(row)
+s = open(DATA, encoding='utf-8').read()
+m = re.search(r'(export const activeBase=)(\[.*?\]);', s, re.S)
+assert m, 'activeBase não encontrado no data.js'
+s = s[:m.start(2)] + json.dumps(ab, ensure_ascii=False, separators=(',', ':')) + s[m.end(2):]
+open(DATA, 'w', encoding='utf-8').write(s)
+print('base de ativos:', ab[0]['period'], 'a', ab[-1]['period'], '| último consolidado', ab[-1]['Consolidado'])
