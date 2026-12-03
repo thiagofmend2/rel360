@@ -13,6 +13,6 @@ export const updates = {
   logbook: '2026-11-30',    // Diário de Bordo
   monitoring: '2026-11-30',    // Monitorias
   ies: '',              // Instituições
-  base: '',             // Base de ativos
+  base: '2026-12-03',             // Base de ativos
   tickets: '2026-11-27',        // Chamados
 };
