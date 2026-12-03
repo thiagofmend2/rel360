@@ -7,7 +7,7 @@ export const updates = {
   reasons: '2026-12-03',        // Motivos de contato – Relacionamento
   specialReasons: '',   // Motivos de contato – Canais Especiais
   reputation: '2026-12-03',       // Evolução Reputacional
-  perf: '2026-11-26',   // Performance Geral
+  perf: '2026-12-03',   // Performance Geral
   agentIndicators: '2026-12-01',// Indicadores por agente
   bulletins: '',        // Boletins Informativos
   logbook: '2026-11-30',    // Diário de Bordo
