@@ -6,7 +6,7 @@ export const updates = {
   geral_can: '2026-12-01',      // Visão Geral – Canais Especiais
   reasons: '2026-12-03',        // Motivos de contato – Relacionamento
   specialReasons: '',   // Motivos de contato – Canais Especiais
-  reputation: '',       // Evolução Reputacional
+  reputation: '2026-12-03',       // Evolução Reputacional
   perf: '2026-11-26',   // Performance Geral
   agentIndicators: '2026-12-01',// Indicadores por agente
   bulletins: '',        // Boletins Informativos
