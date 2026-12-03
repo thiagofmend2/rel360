@@ -10,3 +10,6 @@
 .card.totalCard{background:#f8fafc;border:1px solid #cbd5e1;border-top:3px solid #0f172a}
 @media(max-width:1200px){.cards.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.cards.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* divisor do menu lateral */
+aside .navSection{margin:18px 4px 6px;padding-top:14px;border-top:1px solid rgba(148,163,184,.25);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#f97316}
+aside{overflow-y:auto}
