@@ -5,3 +5,8 @@
 /* tempos (TPR/TMC): cair é bom */
 .card .delta.good{background:#f0fdf4;color:#15803d}
 .card .delta.bad{background:#fef2f2;color:#b91c1c}
+/* Canais Especiais: 6 cards (inclui o Total geral) */
+.cards.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.card.totalCard{background:#f8fafc;border:1px solid #cbd5e1;border-top:3px solid #0f172a}
+@media(max-width:1200px){.cards.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.cards.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
