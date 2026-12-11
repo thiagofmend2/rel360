@@ -27,5 +27,10 @@ for d,a,t,w,e,c,st,obs in rows:
     s=STATUS.get(str(st).strip().lower()) if st else None
     if s: row['status']=s
     data.append(row)
+# Consolidado digitado à mão (sem fórmula), mesmo quando o valor bate
+wf=load_workbook(src,read_only=True)
+for i,r in enumerate(wf['Informações'].iter_rows(min_row=6,max_col=6,values_only=True),6):
+    if r[0] and r[1] and not (isinstance(r[5],str) and r[5].startswith('=')):
+        avisos[f'Consolidado sem fórmula (linha {i}): {str(r[1]).strip()} {r[0]:%d/%m}']+=1
 open(out,'w',encoding='utf-8').write('export const performanceHistory='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n')
 print(len(data),'linhas | até',max(x['date'] for x in data)); print(dict(avisos))
