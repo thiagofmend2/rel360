@@ -10,6 +10,7 @@ agg = collections.defaultdict(lambda: [0, 0, 0, 0]); avisos = collections.Counte
 for r in ws.iter_rows(min_row=2, values_only=True):
     d, ie, seg, qtd, st = r[1], r[5], r[6], r[8], r[12]
     if not hasattr(d, 'month') or qtd is None or not ie: continue
+    seg = {k.lower(): k for k in SEG}.get(str(seg or '').strip().lower(), seg)  # aceita OUVIDORIA, chatbot etc.
     if seg not in SEG: avisos[f'segmento desconhecido: {seg}'] += 1; continue
     agg[(d.month, ie.strip())][SEG[seg] - 2] += int(qtd)
     if st not in ('OK', None): avisos[f'{d:%m}/{d:%Y} status {st}: {ie} {seg} ({qtd})'] += 1
