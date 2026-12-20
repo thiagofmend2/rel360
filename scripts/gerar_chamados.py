@@ -35,7 +35,9 @@ STATUS = {'resolvido':'Resolvido','resolvido internamente':'Resolvido','retorno 
           'em andamento':'Em andamento','reaberta':'Em andamento','itens pendentes':'Em andamento',
           'pendente suporte interno':'Em andamento','interno':'Em andamento','conteudo':'Em andamento',
           'aguardando solicitante':'Aguardando solicitante','solicitante':'Aguardando solicitante',
-          'cancelado':'Cancelado'}
+          'cancelado':'Cancelado',
+          # status do Jira (a partir de nov/2026)
+          'fechada':'Resolvido','resolvida':'Resolvido','itens concluidos':'Resolvido','autorizada':'Em andamento'}
 COLAB = {'rafaela':'Rafael'}
 SINONIMOS = {'disponibilizacao de disciplinas':'Disponibilizar disciplinas','disponibilizacao de disciplina':'Disponibilizar disciplinas'}
 TYPOS = [(r'\bindispon[ií]bel\b','indisponível'), (r'\bindipon[ií]vel\b','indisponível'), (r'\bconfirma[çc][õo]a\b','confirmação'),
