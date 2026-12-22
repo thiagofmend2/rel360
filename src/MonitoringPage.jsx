@@ -159,7 +159,7 @@ export default function MonitoringPage() {
           <div className="pos"><h4>✅ Pontos positivos</h4><ul>{fb.positives.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
           <div className="imp"><h4>⚠️ Oportunidades de melhoria</h4><ul>{fb.improvements.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
           <div className="act"><h4>🎯 Plano de ação</h4>{fb.actions.length ? <ul>{fb.actions.map((t, i) => <li key={i}>{t}</li>)}</ul> : <p className="mEmpty">Sem plano de ação registrado.</p>}</div>
-        </div></> : <div className="mEmpty">Não há feedback registrado para {solo} {ms.length ? 'nos meses filtrados' : ''}. Os feedbacks existem de julho em diante.</div>}
+        </div>{fb.note && <p className="mFbNote">📝 <b>Observação:</b> {fb.note}</p>}</> : <div className="mEmpty">Não há feedback registrado para {solo} {ms.length ? 'nos meses filtrados' : ''}. Os feedbacks existem de julho em diante.</div>}
     </section> : <div className="mHint">💬 Escolha <b>um agente</b> no filtro (ou clique no nome dele na tabela de notas) para ver as notas de cada monitoria e o feedback completo: pontos positivos, oportunidades de melhoria e plano de ação.</div>}
   </div>;
 }
