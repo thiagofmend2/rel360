@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import AgentTrend from './AgentTrend';
 
 const F = n => new Intl.NumberFormat('pt-BR').format(n || 0);
 const P = n => `${Math.round(n * 100)}%`;
@@ -9,7 +10,7 @@ const colorVolume = (v, max) => { if (!v) return 'zero'; const p = max ? v / max
 // Cor pela meta diária do agente
 const colorMeta = (v, meta) => { if (!v) return 'zero'; if (!meta) return 'zero'; const p = v / meta; return p >= 1 ? 'green' : p >= .7 ? 'yellow' : 'red'; };
 
-export default function PerformanceHistory({ data, months = [], agents = [] }) {
+export default function PerformanceHistory({ data, months = [], agents = [], selected = [] }) {
   const [mode, setMode] = useState('meta');
   const filtered = useMemo(() => data.filter(x => (!months.length || months.includes(x.month)) && (!agents.length || agents.includes(x.name))), [data, months, agents]);
   const index = useMemo(() => new Map(filtered.map(r => [`${r.name}|${r.date}`, r])), [filtered]);
@@ -73,5 +74,6 @@ export default function PerformanceHistory({ data, months = [], agents = [] }) {
         </table></div>
       </section>;
     })}
+    {selected.length > 0 && <AgentTrend data={data} agents={selected} months={months} />}
   </div>;
 }
